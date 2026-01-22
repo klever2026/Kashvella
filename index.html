@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Kashvella</title>
+    
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#10B981">
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0' x2='1' y1='1' y2='0'%3E%3Cstop offset='0' stop-color='%23059669'/%3E%3Cstop offset='1' stop-color='%2334D399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='100' fill='white'/%3E%3Cpath d='M140 100 L140 412 M140 256 L372 100 M140 256 L372 412' stroke='url(%23grad)' stroke-width='80' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ctext x='230' y='320' font-family='Arial' font-weight='bold' font-size='180' fill='%23064E3B'%3E$%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0' x2='1' y1='1' y2='0'%3E%3Cstop offset='0' stop-color='%23059669'/%3E%3Cstop offset='1' stop-color='%2334D399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='100' fill='white'/%3E%3Cpath d='M140 100 L140 412 M140 256 L372 100 M140 256 L372 412' stroke='url(%23grad)' stroke-width='80' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ctext x='230' y='320' font-family='Arial' font-weight='bold' font-size='180' fill='%23064E3B'%3E$%3C/text%3E%3C/svg%3E">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <style>
+        :root { --bg: #F0FDF4; --surface: #FFFFFF; --primary: #10B981; --primary-dark: #047857; --text-dark: #111827; --text-gray: #9CA3AF; --red: #EF4444; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg); color: var(--text-dark); margin: 0; padding: 20px; padding-bottom: 100px; -webkit-tap-highlight-color: transparent; }
+        
+        /* LOGIN & REGISTER */
+        .auth-view { display: flex; flex-direction: column; justify-content: center; min-height: 90vh; text-align: center; }
+        .logo-img { width: 80px; height: 80px; margin-bottom: 10px; border-radius: 16px; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.2); }
+        .auth-card { background: white; padding: 30px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .auth-title { font-size: 1.5rem; font-weight: 800; color: var(--text-dark); margin-bottom: 5px; }
+        .auth-sub { color: var(--text-gray); font-size: 0.9rem; margin-bottom: 25px; }
+        
+        .input-wrapper { position: relative; margin-bottom: 15px; }
+        .auth-input { width: 100%; padding: 16px; padding-right: 45px; border: 1px solid #E5E7EB; border-radius: 14px; box-sizing: border-box; font-size: 1rem; background: #F9FAFB; transition: 0.2s; }
+        .auth-input:focus { border-color: var(--primary); background: white; outline: none; }
+        .eye-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #9CA3AF; font-size: 1.2rem; }
+        
+        .btn-main { width: 100%; padding: 16px; background: linear-gradient(135deg, #10B981, #059669); color: white; border: none; border-radius: 14px; font-weight: 700; font-size: 1rem; margin-top: 10px; cursor: pointer; box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3); }
+        .btn-link { background: none; border: none; color: var(--primary-dark); font-weight: 600; margin-top: 20px; cursor: pointer; font-size: 0.9rem; }
+
+        /* DASHBOARD */
+        .card-main { background: linear-gradient(135deg, #111827, #1F293B); color: white; padding: 24px; border-radius: 24px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); margin-bottom: 25px; }
+        .row-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 25px; }
+        .label { font-size: 0.7rem; text-transform: uppercase; color: #94A3B8; letter-spacing: 1.5px; margin-bottom: 8px; font-weight: 600; }
+        .big-number { font-size: 2.5rem; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+        .sub-number { font-size: 1.3rem; font-weight: 700; color: #34D399; }
+        .small-avg { font-size: 0.75rem; color: #6B7280; margin-top: 4px; display: block; font-weight: 500; }
+        .row-bottom { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; gap: 10px; }
+        
+        /* GENERAL UI */
+        .card-white { background: var(--surface); padding: 20px; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); margin-bottom: 20px; border: 1px solid #F3F4F6; }
+        .input-group { margin-bottom: 15px; }
+        .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--text-gray); margin-bottom: 6px; }
+        input[type="date"], input[type="number"], select { width: 100%; padding: 14px; border: 1px solid #E5E7EB; border-radius: 12px; font-size: 1rem; background: #F9FAFB; box-sizing: border-box; outline: none; -webkit-appearance: none; }
+        
+        .btn-group { display: flex; gap: 12px; margin-top: 15px; }
+        button.action-btn { flex: 1; padding: 16px; border: none; border-radius: 14px; font-weight: 700; color: white; font-size: 0.95rem; cursor: pointer; transition: transform 0.1s; }
+        button.action-btn:active { transform: scale(0.98); }
+        .btn-ingreso { background: var(--primary); box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2); }
+        .btn-gasto { background: var(--red); box-shadow: 0 4px 10px rgba(239, 68, 68, 0.2); }
+
+        .list-item { background: white; padding: 14px; border-radius: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #F3F4F6; }
+        .item-left h4 { margin: 0; font-size: 0.95rem; color: var(--text-dark); }
+        .item-left p { margin: 0; font-size: 0.75rem; color: #9CA3AF; margin-top: 2px; }
+        .item-right { text-align: right; display: flex; align-items: center; gap: 12px; }
+        .amount { font-weight: 800; font-size: 1rem; }
+        .c-inc { color: var(--primary); } .c-exp { color: var(--red); }
+        .btn-del { width: 26px; height: 26px; border-radius: 50%; background: #FEF2F2; color: #EF4444; border: none; font-weight: bold; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+
+        /* ANALYTICS */
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+        .cal-day-name { text-align: center; font-size: 0.7rem; font-weight: 700; color: #9CA3AF; padding-bottom: 5px; }
+        .cal-cell { aspect-ratio: 1; border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 0.85rem; font-weight: 700; color: #D1D5DB; background: #F9FAFB; cursor: pointer; position: relative; }
+        .has-data { color: white; }
+        .bg-good { background: var(--primary); } .bg-avg { background: #6EE7B7; color: #064E3B; } .bg-bad { background: #FCA5A5; color: #7F1D1D; }
+        .selected-day { border: 3px solid #111827; transform: scale(1.1); z-index: 10; }
+
+        .neto-box { text-align: center; padding: 10px 0 25px 0; border-bottom: 1px solid #F3F4F6; margin-bottom: 20px; }
+        .saldo-box { display: flex; justify-content: space-between; }
+        .saldo-item { text-align: center; width: 48%; }
+        .saldo-val { font-size: 1.2rem; font-weight: 800; margin-top: 5px; }
+
+        .navbar { position: fixed; bottom: 0; left: 0; width: 100%; background: white; border-top: 1px solid #E5E7EB; display: flex; justify-content: space-around; padding: 12px 0; z-index: 100; padding-bottom: env(safe-area-inset-bottom); }
+        .nav-btn { background: none; border: none; font-size: 0.7rem; font-weight: 700; color: #9CA3AF; display: flex; flex-direction: column; align-items: center; gap: 5px; transition: 0.2s; }
+        .nav-btn.active { color: var(--primary); }
+        .nav-icon { font-size: 1.3rem; }
+
+        .view-section { display: none; animation: fadein 0.3s; }
+        .view-section.active { display: block; }
+        @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="view-login" class="auth-view view-section active">
+        <div class="auth-card">
+            <svg class="logo-img" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stop-color="#059669"/><stop offset="1" stop-color="#34D399"/></linearGradient></defs><rect width="512" height="512" rx="100" fill="white"/><path d="M140 100 L140 412 M140 256 L372 100 M140 256 L372 412" stroke="url(#g)" stroke-width="80" stroke-linecap="round" stroke-linejoin="round"/><text x="230" y="320" font-family="Arial" font-weight="bold" font-size="180" fill="#064E3B">$</text></svg>
+            <div class="auth-title">Kashvella</div>
+            <p class="auth-sub">Tus finanzas, bajo control.</p>
+            
+            <div class="input-wrapper">
+                <input type="email" id="loginEmail" class="auth-input" placeholder="Correo electrónico">
+            </div>
+            <div class="input-wrapper">
+                <input type="password" id="loginPass" class="auth-input" placeholder="Contraseña">
+                <span class="eye-icon" onclick="togglePass('loginPass')">👁️</span>
+            </div>
+            
+            <button class="btn-main" onclick="handleLogin()">INICIAR SESIÓN</button>
+            <button class="btn-link" onclick="showRegister()">¿Nuevo en Kashvella? Crear cuenta</button>
+            <p id="loginError" style="color:red; font-size:0.8rem; margin-top:15px; display:none;"></p>
+        </div>
+    </div>
+
+    <div id="view-register" class="auth-view view-section">
+        <div class="auth-card">
+            <div class="auth-title">Crear Cuenta</div>
+            <p class="auth-sub">Únete a Kashvella</p>
+            
+            <div class="input-wrapper">
+                <input type="text" id="regName" class="auth-input" placeholder="Tu Nombre (Ej: Klever)">
+            </div>
+            <div class="input-wrapper">
+                <input type="email" id="regEmail" class="auth-input" placeholder="Correo electrónico">
+            </div>
+            <div class="input-wrapper">
+                <input type="password" id="regPass" class="auth-input" placeholder="Contraseña">
+                <span class="eye-icon" onclick="togglePass('regPass')">👁️</span>
+            </div>
+            
+            <button class="btn-main" onclick="handleRegister()">CREAR CUENTA</button>
+            <button class="btn-link" onclick="showLogin()">Volver a Iniciar Sesión</button>
+            <p id="regError" style="color:red; font-size:0.8rem; margin-top:15px; display:none;"></p>
+        </div>
+    </div>
+    
+        <div id="app-container" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin: 10px 0 20px 0; padding: 0 10px;">
+            <h2 style="margin:0; font-size:1.4rem;">Hola, <span id="userNameDisplay" style="color:var(--primary);">Usuario</span></h2>
+            <button onclick="logout()" style="background:white; border:1px solid #eee; padding:5px 10px; border-radius:8px; color:#666; font-size:0.75rem; font-weight:600;">Salir</button>
+        </div>
+
+        <div id="view-home" class="view-section active">
+            <div class="card-main">
+                <div class="row-top">
+                    <div><div class="label">INGRESO SEMANAL</div><div class="big-number" id="dashSemana">$0.00</div></div>
+                    <div style="text-align: right;">
+                        <div class="label">PROYECCIÓN SEM</div>
+                        <div class="sub-number" id="dashProyeccion">$0.00</div>
+                        <span class="small-avg" id="dashAvg">Avg: $0.00</span>
+                    </div>
+                </div>
+                <div class="row-bottom">
+                    <div><div class="label">INGRESOS HOY</div><div style="font-size: 1.2rem; font-weight: bold;" id="dashHoyInc">$0.00</div></div>
+                    <div style="text-align: right;"><div class="label">EGRESOS HOY</div><div style="font-size: 1.2rem; font-weight: bold; color: #FCA5A5;" id="dashHoyExp">$0.00</div></div>
+                </div>
+            </div>
+
+            <div class="card-white">
+                <div class="input-row">
+                    <div class="input-group"><label>FECHA</label><input type="date" id="inpFecha"></div>
+                    <div class="input-group"><label>MONTO ($)</label><input type="number" id="inpMonto" placeholder="0.00"></div>
+                </div>
+                <div class="input-group">
+                    <label>FUENTE / CONCEPTO</label>
+                    <select id="inpFuente">
+                        <option value="DoorDash">🍔 DoorDash</option><option value="UberEats">🚗 Uber Eats</option><option value="Spark">⚡ Spark (Walmart)</option><option value="Amazon Flex">📦 Amazon Flex</option><option value="GrubHub">🥪 GrubHub</option><option value="Gasolina">⛽ Gasolina</option><option value="Comida">🍟 Comida</option><option value="Mantenimiento">🔧 Mantenimiento</option><option value="Otro">Otro</option>
+                    </select>
+                </div>
+                <div class="btn-group">
+                    <button class="action-btn btn-ingreso" onclick="guardar('ingreso')">+ GANANCIA</button>
+                    <button class="action-btn btn-gasto" onclick="guardar('gasto')">- GASTO</button>
+                </div>
+            </div>
+            <div style="font-weight: 700; color: var(--text-dark); font-size: 1rem; margin-bottom: 12px; margin-left:5px;">Últimos Movimientos</div>
+            <div id="listaMovimientos"></div>
+        </div>
+
+        <div id="view-calendar" class="view-section">
+            <div class="card-white">
+                <div style="text-align:center; margin-bottom:15px;"><h3 style="margin:0; color: var(--text-dark); text-transform: uppercase; font-size:1rem;" id="calTitle">MES</h3></div>
+                <div class="cal-grid" id="calendarGrid"></div>
+                <div style="margin-top: 15px; display: flex; justify-content: center; gap: 15px; font-size: 0.7rem; color: #64748B;"><span>🟢 Buen día</span><span>🌱 Normal</span><span>🔴 Gasto</span></div>
+            </div>
+            <div class="card-white">
+                <h4 style="margin: 0 0 15px 0; text-align: center;" id="chartTitle">Distribución Mensual</h4>
+                <div style="text-align: center; margin-bottom: 15px;"><button onclick="resetChart()" style="background: #F3F4F6; border: none; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; color: #4B5563; font-weight:600;">Ver Mes Completo</button></div>
+                <div style="height: 250px; position: relative;"><canvas id="donaChart"></canvas></div>
+            </div>
+        </div>
+
+        <div id="view-balance" class="view-section">
+            <div class="card-white">
+                <h3 style="margin: 0 0 10px 0; text-align: center; color: var(--text-dark); font-size:1.1rem;">Resumen Financiero</h3>
+                <div class="neto-box">
+                    <div style="font-size: 0.75rem; color: #94A3B8; text-transform: uppercase; letter-spacing: 1.5px; font-weight:700;">Saldo Neto Acumulado</div>
+                    <div style="font-size: 3rem; font-weight: 800; color: var(--primary); margin-top: 5px; letter-spacing:-1px;" id="balNetoMes">$0.00</div>
+                </div>
+                <div class="saldo-box">
+                    <div class="saldo-item"><div style="font-size: 0.7rem; color: #94A3B8; font-weight:700;">INGRESOS MES</div><div class="saldo-val c-inc" id="balIngresoMes">$0.00</div></div>
+                    <div class="saldo-item" style="border-left: 1px solid #eee;"><div style="font-size: 0.7rem; color: #94A3B8; font-weight:700;">EGRESOS MES</div><div class="saldo-val c-exp" id="balGastoMes">$0.00</div></div>
+                </div>
+            </div>
+            <div class="card-white">
+                <h4 style="margin: 0 0 5px 0;">Tendencia de Saldo</h4>
+                <p style="font-size: 0.8rem; color: #9CA3AF; margin-bottom: 20px;">Crecimiento día a día.</p>
+                <div style="height: 250px; position: relative;"><canvas id="lineaChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="navbar">
+            <button class="nav-btn active" onclick="cambiarVista('home', this)"><span class="nav-icon">🏠</span> INICIO</button>
+            <button class="nav-btn" onclick="cambiarVista('calendar', this)"><span class="nav-icon">📅</span> ANÁLISIS</button>
+            <button class="nav-btn" onclick="cambiarVista('balance', this)"><span class="nav-icon">📈</span> SALDO</button>
+        </div>
+    </div>
+    
+        <script>
+        // === 1. FIREBASE CONFIG ===
+        const firebaseConfig = {
+            apiKey: "AIzaSyAVGLhGEu6Ini65kmPZldBKYULYycIgP_o",
+            authDomain: "deliverypro-8761f.firebaseapp.com",
+            projectId: "deliverypro-8761f",
+            storageBucket: "deliverypro-8761f.firebasestorage.app",
+            messagingSenderId: "830651361796",
+            appId: "1:830651361796:web:0483a2d3d3c4d42a93a351"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let datos = [];
+        let chartDona = null; 
+        let chartLinea = null;
+        let unsubscribe = null;
+
+        // === 2. GESTIÓN FECHAS LOCALES ===
+        function getFechaLocal() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // === 3. AUTH SYSTEM ===
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                // Entrar a la App
+                document.querySelectorAll('.auth-view').forEach(v => v.classList.remove('active'));
+                document.getElementById('app-container').style.display = 'block';
+                document.getElementById('userNameDisplay').innerText = user.displayName || "Usuario";
+                document.getElementById('inpFecha').value = getFechaLocal();
+                iniciarEscucha(user.uid);
+            } else {
+                // Ir a Login
+                showLogin();
+                document.getElementById('app-container').style.display = 'none';
+                datos = [];
+                if(unsubscribe) unsubscribe();
+            }
+        });
+
+        function handleLogin() {
+            const e = document.getElementById('loginEmail').value;
+            const p = document.getElementById('loginPass').value;
+            auth.signInWithEmailAndPassword(e, p).catch(err => alert("Error: " + err.message));
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('regName').value;
+            const e = document.getElementById('regEmail').value;
+            const p = document.getElementById('regPass').value;
+            
+            if(!name) return alert("Por favor escribe tu nombre.");
+
+            auth.createUserWithEmailAndPassword(e, p)
+                .then(result => {
+                    // Guardar nombre del usuario
+                    return result.user.updateProfile({ displayName: name });
+                })
+                .then(() => alert("¡Cuenta creada con éxito!"))
+                .catch(err => alert("Error: " + err.message));
+        }
+
+        function logout() { auth.signOut(); }
+        function showLogin() { 
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-login').classList.add('active'); 
+        }
+        function showRegister() { 
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-register').classList.add('active'); 
+        }
+        function togglePass(id) {
+            const x = document.getElementById(id);
+            x.type = x.type === "password" ? "text" : "password";
+        }
+
+        // === 4. BASE DE DATOS ===
+        function iniciarEscucha(uid) {
+            unsubscribe = db.collection('users').doc(uid).collection('transactions')
+                .orderBy('fecha', 'desc')
+                .onSnapshot(snapshot => {
+                    datos = [];
+                    snapshot.forEach(doc => datos.push(doc.data()));
+                    // Orden secundario por ID para que los nuevos salgan arriba
+                    datos.sort((a,b) => b.id - a.id);
+                    renderizarTodo();
+                });
+        }
+
+        function guardar(tipo) {
+            const montoStr = document.getElementById('inpMonto').value;
+            if(!montoStr) return alert("Ingresa monto");
+            
+            const user = auth.currentUser;
+            if(!user) return;
+
+            const nuevo = {
+                id: Date.now(),
+                fecha: document.getElementById('inpFecha').value,
+                monto: parseFloat(montoStr),
+                fuente: document.getElementById('inpFuente').value,
+                tipo: tipo
+            };
+
+            db.collection('users').doc(user.uid).collection('transactions').doc(String(nuevo.id)).set(nuevo);
+            document.getElementById('inpMonto').value = '';
+        }
+
+        function borrar(id) {
+            const user = auth.currentUser;
+            if(user && confirm("¿Eliminar?")) {
+                db.collection('users').doc(user.uid).collection('transactions').doc(String(id)).delete();
+            }
+        }
+
+        // === 5. LÓGICA DE NEGOCIO (CORREGIDA) ===
+        function renderizarTodo() {
+            calcularDashboard(); pintarLista(); pintarCalendario();
+            try { pintarGraficaDona(null); pintarGraficaLinea(); } catch(e) {}
+        }
+
+        function calcularDashboard() {
+            const hoyStr = getFechaLocal();
+            const hoyObj = new Date(); // Objeto fecha real local
+            
+            // Calcular el Lunes de esta semana LOCAL
+            const diaSemana = hoyObj.getDay(); // 0 (Domingo) a 6 (Sábado)
+            const diasParaRestar = diaSemana === 0 ? 6 : diaSemana - 1; // Si es Domingo (0), restamos 6 para ir al Lunes. Si es Lunes (1), restamos 0.
+            
+            const lunesObj = new Date(hoyObj);
+            lunesObj.setDate(hoyObj.getDate() - diasParaRestar);
+            
+            // Formatear Lunes a YYYY-MM-DD localmente
+            const y = lunesObj.getFullYear();
+            const m = String(lunesObj.getMonth() + 1).padStart(2, '0');
+            const d = String(lunesObj.getDate()).padStart(2, '0');
+            const lunesStr = `${y}-${m}-${d}`;
+
+            let semIng = 0, hoyIng = 0, hoyGas = 0;
+            datos.forEach(d => {
+                if(d.fecha === hoyStr) { if(d.tipo === 'ingreso') hoyIng += d.monto; else hoyGas += d.monto; }
+                // Sumar si es ingreso y la fecha es mayor o igual al lunes
+                if(d.tipo === 'ingreso' && d.fecha >= lunesStr) semIng += d.monto;
+            });
+            
+            // Cálculo Promedio
+            const diasTranscurridos = diasParaRestar + 1; // Lunes=1, Martes=2...
+            const promedio = semIng / diasTranscurridos;
+
+            document.getElementById('dashSemana').innerText = `$${semIng.toFixed(2)}`;
+            document.getElementById('dashProyeccion').innerText = `$${(promedio * 7).toFixed(2)}`;
+            document.getElementById('dashAvg').innerText = `Avg: $${promedio.toFixed(2)}`;
+            document.getElementById('dashHoyInc').innerText = `$${hoyIng.toFixed(2)}`;
+            document.getElementById('dashHoyExp').innerText = `-$${hoyGas.toFixed(2)}`;
+        }
+
+        function pintarLista() {
+            const lista = document.getElementById('listaMovimientos'); lista.innerHTML = '';
+            datos.slice(0, 15).forEach(d => {
+                const item = document.createElement('div'); item.className = 'list-item';
+                const color = d.tipo === 'ingreso' ? 'c-inc' : 'c-exp'; const sign = d.tipo === 'ingreso' ? '+' : '-';
+                item.innerHTML = `<div class="item-left"><h4>${d.fuente}</h4><p>${d.fecha}</p></div><div class="item-right"><span class="amount ${color}">${sign}$${d.monto.toFixed(2)}</span><button class="btn-del" onclick="borrar(${d.id})">✕</button></div>`;
+                lista.appendChild(item);
+            });
+        }
+
+        function pintarCalendario() {
+            const grid = document.getElementById('calendarGrid'); grid.innerHTML = '';
+            ['L','M','M','J','V','S','D'].forEach(d => grid.innerHTML += `<div class="cal-day-name">${d}</div>`);
+            
+            // Usar fecha local para construir calendario del mes actual
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            
+            const meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+            document.getElementById('calTitle').innerText = `${meses[month]} ${year}`;
+            
+            const primerDiaMes = new Date(year, month, 1);
+            let diaInicio = primerDiaMes.getDay(); if(diaInicio===0) diaInicio=7;
+            const ultimoDia = new Date(year, month + 1, 0).getDate();
+            
+            for(let i=1; i<diaInicio; i++) grid.appendChild(document.createElement('div'));
+            
+            const mesStr = String(month + 1).padStart(2, '0');
+            
+            for(let d=1; d<=ultimoDia; d++) {
+                const diaStr = String(d).padStart(2, '0'); 
+                const iso = `${year}-${mesStr}-${diaStr}`;
+                
+                let ing=0, gas=0; 
+                datos.forEach(x => { if(x.fecha===iso) { if(x.tipo==='ingreso') ing+=x.monto; else gas+=x.monto; } });
+                
+                const neto = ing - gas;
+                const el = document.createElement('div'); el.className = 'cal-cell'; el.innerText = d; 
+                el.onclick = function() { seleccionarDia(iso, el); };
+                
+                if(ing>0||gas>0) { 
+                    el.classList.add('has-data'); 
+                    if(neto>=150) el.classList.add('bg-good'); 
+                    else if(neto>0) el.classList.add('bg-avg'); 
+                    else el.classList.add('bg-bad'); 
+                }
+                grid.appendChild(el);
+            }
+        }
+
+        function seleccionarDia(fecha, el) {
+            document.querySelectorAll('.selected-day').forEach(e => e.classList.remove('selected-day')); el.classList.add('selected-day');
+            pintarGraficaDona(fecha); const p = fecha.split('-'); document.getElementById('chartTitle').innerText = `Detalle del ${p[2]}/${p[1]}`;
+        }
+        function resetChart() {
+            document.querySelectorAll('.selected-day').forEach(e => e.classList.remove('selected-day'));
+            document.getElementById('chartTitle').innerText = "Distribución Mensual"; pintarGraficaDona(null);
+        }
+
+        function pintarGraficaDona(filtro) {
+            const ctx = document.getElementById('donaChart'); if(!ctx || typeof Chart === 'undefined') return;
+            if(chartDona) chartDona.destroy();
+            const fuentes = {}; 
+            const now = new Date();
+            const mesPrefix = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+            
+            datos.forEach(d => {
+                if(d.tipo !== 'ingreso') return;
+                let inc = false; if(filtro) { if(d.fecha===filtro) inc=true; } else { if(d.fecha.startsWith(mesPrefix)) inc=true; }
+                if(inc) fuentes[d.fuente] = (fuentes[d.fuente] || 0) + d.monto;
+            });
+            const labels = Object.keys(fuentes); const vals = Object.values(fuentes); 
+            const colors = { 'DoorDash': '#FF5733', 'UberEats': '#06C167', 'Spark': '#0071DC', 'Amazon Flex': '#FF9900', 'GrubHub': '#F63440', 'Otro': '#8B5CF6' };
+            const bg = labels.map(l => colors[l] || '#A1A1AA');
+            chartDona = new Chart(ctx, { type: 'doughnut', data: { labels: labels, datasets: [{ data: vals, backgroundColor: bg, borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom' } } } });
+        }
+
+        function pintarGraficaLinea() {
+            const ctx = document.getElementById('lineaChart'); if(!ctx || typeof Chart === 'undefined') return;
+            if(chartLinea) chartLinea.destroy();
+            
+            const now = new Date();
+            const year = now.getFullYear(); 
+            const month = now.getMonth();
+            const ultimoDia = new Date(year, month + 1, 0).getDate();
+            const mesStr = String(month + 1).padStart(2, '0');
+
+            let labels = []; let dataPuntos = []; let acumulado = 0; let totalIng = 0; let totalGas = 0;
+            
+            for(let d=1; d<=ultimoDia; d++) {
+                const diaStr = String(d).padStart(2, '0'); 
+                const iso = `${year}-${mesStr}-${diaStr}`;
+                labels.push(d); 
+                
+                let netoDia = 0;
+                datos.forEach(x => { 
+                    if(x.fecha === iso) { 
+                        if(x.tipo==='ingreso') { netoDia += x.monto; totalIng += x.monto; } 
+                        else { netoDia -= x.monto; totalGas += x.monto; }
+                    }
+                });
+                acumulado += netoDia; 
+                dataPuntos.push(acumulado);
+            }
+            
+            document.getElementById('balIngresoMes').innerText = `$${totalIng.toFixed(2)}`;
+            document.getElementById('balGastoMes').innerText = `$${totalGas.toFixed(2)}`;
+            document.getElementById('balNetoMes').innerText = `$${acumulado.toFixed(2)}`;
+            
+            chartLinea = new Chart(ctx, { type: 'line', data: { labels: labels, datasets: [{ label: 'Saldo', data: dataPuntos, borderColor: '#10B981', backgroundColor: 'rgba(16, 185, 129, 0.1)', borderWidth: 3, fill: true, tension: 0.3, pointRadius: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false }, x: { grid: { display: false } } } } });
+        }
+
+        function cambiarVista(v, btn) {
+            document.querySelectorAll('.view-section').forEach(x => x.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+            document.getElementById('view-'+v).classList.add('active'); btn.classList.add('active');
+            if(v === 'balance') try { pintarGraficaLinea(); } catch(e){}
+        }
+    </script>
+</body>
+</html>
